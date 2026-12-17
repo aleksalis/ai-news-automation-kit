@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample Feed Incomplete</title>
+    <link>https://example.com/</link>
+    <description>Invented sample data with missing parts.</description>
+    <item>
+      <title>No link here</title>
+      <pubDate>Mon, 02 Jun 2025 10:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>   </title>
+      <link>https://example.com/news/empty-title</link>
+    </item>
+    <item>
+      <title>Script link</title>
+      <link>javascript:alert(1)</link>
+    </item>
+    <item>
+      <title>Undated item</title>
+      <link>https://example.com/news/undated</link>
+    </item>
+    <item>
+      <title>Odd date item</title>
+      <link>https://example.com/news/odd-date</link>
+      <pubDate>sometime last week</pubDate>
+    </item>
+    <item>
+      <title>Complete item</title>
+      <link>https://example.com/news/complete</link>
+      <pubDate>Thu, 05 Jun 2025 06:00:00 +0000</pubDate>
+      <description>Everything is present.</description>
+    </item>
+  </channel>
+</rss>

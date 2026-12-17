@@ -1,0 +1,71 @@
+# Demo settings with two public sources. Their terms: docs/source-terms.md.
+# Check the terms of every source before you add it or publish from it.
+
+sources:
+  # Site text is under CC BY 3.0; photos may carry separate licenses.
+  - name: Global Voices
+    url: https://globalvoices.org/feed/
+    terms_url: http://globalvoicesonline.org/about/global-voices-attribution-policy/
+    # true = the AI model may write the post from the feed text.
+    rewrite_allowed: true
+    # Optional. false = do not download this feed (what is already queued stays).
+    # Default: true.
+    enabled: true
+  # CC BY-NC-ND 4.0: the license does not allow changes, so no AI text.
+  - name: KFF Health News
+    url: https://kffhealthnews.org/feed/
+    terms_url: https://kffhealthnews.org/syndication/
+    # false (or no line) = headline + link only.
+    rewrite_allowed: false
+    enabled: true
+
+filters:
+  include: []          # keep only items containing one of these words (empty = keep all)
+  exclude: []          # drop items containing any of these words
+
+max_per_run: 5         # at most this many new items per run
+
+# Optional. News older than this many days is remembered but not queued, so a
+# long pause does not produce drafts of stale news. 0 turns this off. Default: 3.
+max_age_days: 3
+
+# Optional. At most this many posts are sent to the channel in one run. Default: 5.
+publish_max_per_run: 5
+
+style: "Short, neutral, factual. One or two sentences."
+
+# The AI model that writes the posts. claude-haiku-5-5 is much cheaper.
+model: claude-sonnet-5-5
+# Optional. How much the model may think before it answers: low or medium.
+# Thinking is billed as output. Default: medium.
+effort: medium
+
+# Optional. A second model call checks each post the model wrote against the
+# article, and the result is shown on the approval card. It blocks nothing and
+# is billed like any other call. true or false. Default: true.
+fact_check: true
+# Optional. The model that checks. Default: the same as "model". The effort of
+# the check is always low.
+# check_model: claude-haiku-5-5
+
+# Parts of a post that the program adds itself. Both are optional.
+# They count toward the length limit. "prepared_with_ai" appears only on
+# posts whose text the AI model wrote (never on headline + link posts).
+labels:
+  source: "Source:"
+  prepared_with_ai: "Prepared with AI"
+
+# Optional. Default: 500 for threads, 4096 for telegram.
+# post_max_chars: 500
+
+# Optional. If the feed description of an item is shorter than this, the AI model
+# is not called: the post is headline + link. 0 turns this off. Default: 50.
+min_summary_chars: 50
+
+approval: manual       # manual = a human approves each post in Telegram
+
+# Optional. Language of the bot's buttons and notices: en or ru. Default: en.
+language: en
+
+publisher:
+  type: telegram       # telegram or threads

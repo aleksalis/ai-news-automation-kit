@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Sample Feed Two</title>
+  <id>https://example.com/atom</id>
+  <updated>2025-06-04T09:00:00Z</updated>
+  <entry>
+    <title>Delta feature</title>
+    <id>https://example.com/news/delta</id>
+    <link rel="self" href="https://example.com/api/delta.xml"/>
+    <link rel="alternate" href="https://example.com/news/delta"/>
+    <published>2025-06-04T09:00:00Z</published>
+    <summary type="html">&lt;p&gt;A new &lt;em&gt;feature&lt;/em&gt; for everyone.&lt;/p&gt;</summary>
+  </entry>
+  <entry>
+    <title>Epsilon fix</title>
+    <id>https://example.com/news/epsilon</id>
+    <link href="https://example.com/news/epsilon"/>
+    <updated>2025-06-02T18:00:00+03:00</updated>
+    <content type="text">Plain text content of the entry.</content>
+  </entry>
+</feed>

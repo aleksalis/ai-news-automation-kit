@@ -1,0 +1,45 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local state (the real state lives on the "state" branch)
+state.json
+state.json.*
+
+# The state branch checked out by the workflow
+_state/
+
+# Model comparison results (python -m news_kit.compare)
+compare/
+
+# Private local settings (real feeds, never commit)
+config.local.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Logs and temporary files
+*.log
+tmp/
+.tmp/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json

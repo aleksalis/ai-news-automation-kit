@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample Feed Three</title>
+    <link>https://example.com/</link>
+    <description>Invented sample data: repeats items from other feeds.</description>
+    <item>
+      <title>Alpha release announced</title>
+      <link>https://EXAMPLE.com/news/alpha/?utm_source=feed&amp;utm_medium=rss#top</link>
+      <pubDate>Mon, 02 Jun 2025 10:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Zeta report</title>
+      <link>https://example.com/news/zeta</link>
+      <pubDate>Wed, 04 Jun 2025 07:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Zeta report (repeated in the same feed)</title>
+      <link>https://example.com/news/zeta/</link>
+      <pubDate>Wed, 04 Jun 2025 07:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Beta notes, page two</title>
+      <link>https://example.com/news/beta?page=2</link>
+      <pubDate>Sat, 31 May 2025 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Sponsored post about alpha</title>
+      <link>https://example.com/news/sponsored</link>
+      <pubDate>Fri, 30 May 2025 09:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,2 @@
+PyYAML==6.0.4
+anthropic==2.18.0

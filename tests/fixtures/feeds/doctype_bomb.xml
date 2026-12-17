@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rss [
+  <!ENTITY a "AAAAAAAAAA">
+  <!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">
+  <!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">
+]>
+<rss version="2.0">
+  <channel>
+    <title>Entity sample</title>
+    <item>
+      <title>&c;</title>
+      <link>https://example.com/news/entity</link>
+    </item>
+  </channel>
+</rss>

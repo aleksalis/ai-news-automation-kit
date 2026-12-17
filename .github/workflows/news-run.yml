@@ -1,0 +1,200 @@
+# One run: collect news, write drafts, read button presses and send new drafts
+# for approval, publish approved posts. See docs/scheduled-run.md.
+#
+# Starts only by hand. To add a schedule in your private copy, see
+# "Turn on a schedule" in docs/scheduled-run.md.
+# Do not cancel a running job: a post could be published twice.
+
+name: News run
+
+on:
+  workflow_dispatch:
+    inputs:
+      mark_published:
+        description: "Only if a notice asked: id of a stuck post that IS in the channel"
+        type: string
+        required: false
+      retry_publish:
+        description: "Only if a notice asked: id of a stuck post that is NOT in the channel"
+        type: string
+        required: false
+
+permissions:
+  contents: write # to push the "state" branch
+
+concurrency:
+  group: news-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONUNBUFFERED: "1"
+      CONFIG: _state/config.yaml
+      STATE: _state/state.json
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 3
+        with:
+          persist-credentials: false
+
+      - name: Refuse to run in a public repository
+        # Asks GitHub itself: the event data of a scheduled run is not
+        # documented to say whether the repository is private.
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          if [ "$private" != true ]; then
+            echo "::error::This workflow keeps drafts and logs, so it runs only in a private repository."
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        timeout-minutes: 3
+        with:
+          python-version: "3.12"
+
+      - name: Install libraries
+        timeout-minutes: 3
+        run: python -m pip install -r requirements.txt
+
+      - name: Check that the secrets are set
+        timeout-minutes: 1
+        env:
+          HAS_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN != '' }}
+          HAS_CHAT: ${{ secrets.TELEGRAM_APPROVAL_CHAT_ID != '' }}
+          HAS_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL_ID != '' }}
+          HAS_AI: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          missing=0
+          if [ "$HAS_TOKEN" != true ]; then echo "::error::Secret TELEGRAM_BOT_TOKEN is not set."; missing=1; fi
+          if [ "$HAS_CHAT" != true ]; then echo "::error::Secret TELEGRAM_APPROVAL_CHAT_ID is not set."; missing=1; fi
+          if [ "$HAS_CHANNEL" != true ]; then echo "::error::Secret TELEGRAM_CHANNEL_ID is not set."; missing=1; fi
+          if [ "$HAS_AI" != true ]; then echo "::warning::ANTHROPIC_API_KEY is not set: drafts are headline and link only."; fi
+          exit $missing
+
+      - name: Open the state branch
+        id: open
+        timeout-minutes: 3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m news_kit.state_branch open _state
+
+      - name: Check the settings file
+        id: check
+        timeout-minutes: 1
+        run: |
+          if [ ! -f "$CONFIG" ]; then
+            echo "::error::There is no config.yaml on the 'state' branch. Add it on the GitHub website: docs/scheduled-run.md, step 3."
+            exit 1
+          fi
+          python -m news_kit --config "$CONFIG" --check-config
+
+      - name: Mark a stuck post as published
+        if: ${{ inputs.mark_published != '' }}
+        timeout-minutes: 1
+        env:
+          ENTRY_ID: ${{ inputs.mark_published }}
+        run: python -m news_kit --config "$CONFIG" --state "$STATE" --mark-published "$ENTRY_ID"
+
+      - name: Send a stuck post again
+        if: ${{ inputs.retry_publish != '' }}
+        timeout-minutes: 1
+        env:
+          ENTRY_ID: ${{ inputs.retry_publish }}
+        run: python -m news_kit --config "$CONFIG" --state "$STATE" --retry-publish "$ENTRY_ID"
+
+      # A stage runs even if an earlier stage failed, but never if the state
+      # before it could not be saved.
+      - name: Save the state (start)
+        id: save_start
+        if: ${{ always() && steps.open.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m news_kit.state_branch save _state
+
+      - name: Collect news
+        if: ${{ !cancelled() && steps.check.outcome == 'success' && steps.save_start.outcome == 'success' }}
+        timeout-minutes: 3
+        run: python -m news_kit --config "$CONFIG" --state "$STATE" --collect --first-run-remember
+
+      - name: Save the state (after collecting)
+        id: save_collect
+        if: ${{ always() && steps.open.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m news_kit.state_branch save _state
+
+      - name: Write drafts
+        if: ${{ !cancelled() && steps.check.outcome == 'success' && steps.save_collect.outcome == 'success' }}
+        timeout-minutes: 8
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m news_kit --config "$CONFIG" --state "$STATE" --draft
+
+      - name: Save the state (after drafting)
+        id: save_draft
+        if: ${{ always() && steps.open.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m news_kit.state_branch save _state
+
+      - name: Approval in Telegram
+        if: ${{ !cancelled() && steps.check.outcome == 'success' && steps.save_draft.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_APPROVAL_CHAT_ID: ${{ secrets.TELEGRAM_APPROVAL_CHAT_ID }}
+        run: python -m news_kit --config "$CONFIG" --state "$STATE" --approve
+
+      - name: Save the state (after approval)
+        id: save_approve
+        if: ${{ always() && steps.open.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m news_kit.state_branch save _state
+
+      - name: Publish
+        id: publish
+        if: ${{ !cancelled() && steps.check.outcome == 'success' && steps.save_approve.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_APPROVAL_CHAT_ID: ${{ secrets.TELEGRAM_APPROVAL_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: python -m news_kit --config "$CONFIG" --state "$STATE" --publish --max-posts 3
+
+      - name: Save the state (after publishing)
+        id: save_publish
+        if: ${{ always() && steps.open.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m news_kit.state_branch save _state
+
+      - name: Tell the approval chat about a failure
+        if: ${{ failure() || cancelled() }}
+        timeout-minutes: 2
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_APPROVAL_CHAT_ID: ${{ secrets.TELEGRAM_APPROVAL_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
+          SAVE_OUTCOME: ${{ steps.save_publish.outcome }}
+        run: |
+          extra=""
+          case "$PUBLISH_OUTCOME" in
+            success|failure|cancelled)
+              if [ "$SAVE_OUTCOME" != success ]; then extra="--state-not-saved"; fi ;;
+          esac
+          python -m news_kit.notify "$RUN_URL" --config "$CONFIG" $extra

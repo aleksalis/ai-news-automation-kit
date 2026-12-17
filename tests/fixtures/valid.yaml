@@ -1,0 +1,16 @@
+sources:
+  - name: Sample One
+    url: https://example.com/one.xml
+    terms_url: https://example.com/one-terms
+    rewrite_allowed: true
+  - name: Sample Two
+    url: https://example.com/two.xml
+    terms_url: https://example.com/two-terms
+filters:
+  include: [alpha]
+  exclude: [beta]
+max_per_run: 3
+style: "Short and neutral."
+model: claude-haiku-5-5
+publisher:
+  type: threads

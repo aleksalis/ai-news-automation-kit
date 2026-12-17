@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample Feed One</title>
+    <link>https://example.com/</link>
+    <description>Invented sample data for tests.</description>
+    <item>
+      <title>Alpha release announced</title>
+      <link>https://example.com/news/alpha</link>
+      <pubDate>Mon, 02 Jun 2025 10:00:00 +0000</pubDate>
+      <description>&lt;p&gt;First &amp;amp; &lt;b&gt;best&lt;/b&gt; release.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Beta notes</title>
+      <link>https://example.com/news/beta</link>
+      <pubDate>Sun, 01 Jun 2025 08:30:00 +0200</pubDate>
+      <description><![CDATA[<div>Notes for <a href="https://example.com/x">beta</a>.</div><script>alert(1)</script>]]></description>
+    </item>
+    <item>
+      <title>Gamma update</title>
+      <link>https://example.com/news/gamma</link>
+      <pubDate>Tue, 03 Jun 2025 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

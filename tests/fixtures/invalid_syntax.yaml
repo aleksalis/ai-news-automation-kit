@@ -1,0 +1,4 @@
+sources:
+  - name: Broken
+    url: [https://example.com/feed.xml
+max_per_run: 3
