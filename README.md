@@ -1,13 +1,14 @@
 # ai-news-automation-kit
 
 A small, configurable news-to-post automation. It reads RSS and Atom feeds,
-drafts a short post for each new item with an AI model, asks a person to approve
-the draft in Telegram and publishes the approved posts to a Telegram channel. It
+drafts a post for each new item (with an AI model where the source allows it,
+otherwise headline and link), asks a person to approve the draft in Telegram and
+publishes the approved posts to a Telegram channel. It
 runs on GitHub Actions, started by hand or on a schedule that you turn on, with
 no server and no database, and one
 `config.yaml` file adapts it to a different topic.
 
-It is written in Python, with two dependencies (PyYAML and the Anthropic SDK).
+It is written in Python, with two direct dependencies (PyYAML and the Anthropic SDK).
 
 ## How it works
 
@@ -25,6 +26,8 @@ started by hand, or on a schedule (GitHub Actions)
 ```
 
 - A button press takes effect at the next run, not at once.
+- A draft that nobody approves or rejects is removed from the queue after 7 days,
+  by the next collection run. The run log counts it; no Telegram message is sent.
 - The state (seen items, approval queue, Telegram offset) is a `state.json` file
   on a separate branch named `state`.
 - The first run on GitHub Actions only remembers what the feeds list, so old news is not
@@ -41,34 +44,42 @@ started by hand, or on a schedule (GitHub Actions)
   the cloud they are GitHub repository secrets; on your computer they are in a
   `.env` file that Git ignores.
 - **Private repository for the cloud run.** The workflow asks GitHub whether the repository is
-  private and stops if it is not, because the run keeps drafts and logs.
+  private and stops if it is not, because the run keeps drafts and logs. The
+  private repository protects what is kept on GitHub only: feed text of sources
+  that allow rewriting is sent to Anthropic to write and check posts, and drafts
+  are sent through Telegram.
 - **Human approval.** With `approval: manual` (the default) only approved posts
   are published, and only presses from the approval chat count. The workflow refuses
   any other approval mode.
-- **No silent double posts.** A post is saved as "publishing" before it is sent.
-  If the outcome is unknown, the program does not send it again; you check the
-  channel and decide. A small risk remains if a run is cancelled or cannot save
-  its state; see [the scheduled run guide](docs/scheduled-run.md#do-not-cancel-a-running-job).
+- **Protection against double posts.** A post is marked "publishing" before it is
+  sent, and an unclear result is not retried automatically; you check the channel
+  and decide. In the cloud the mark is saved to the `state` branch only after the
+  step, so a crashed, cancelled or unsaved run can still publish a post twice,
+  possibly without a notice; see
+  [the scheduled run guide](docs/scheduled-run.md#do-not-cancel-a-running-job).
 - **AI label.** Every post contains the link to the original. A post whose text
   the model wrote also carries the label "Prepared with AI".
 - **Feed text is treated as data.** The model is told not to follow instructions
-  found in it, and an answer that contains a link is rejected.
+  found in it, and an answer that contains a link is rejected. This lowers the
+  risk but is not a guarantee.
 
 ## Fact check
 
 After the model writes a post, a second model call compares it with the text it
 was written from. It lists the claims of the post and quotes the passage that
-supports each one. The program then looks every quote up in the article or its
+supports each one. The program then looks every quote up in the text the feed
+provided (the article text or only its summary, never the web page) or in the
 title, ignoring differences in spaces, quotation marks and letter case. A claim
 whose quote is not found, or is shorter than 12 characters, counts as not
-confirmed, whatever the model said.
+confirmed, whatever the model said. This checks the post against the source, not
+against reality.
 
 The result is only shown on the approval card. It does not block or change
 publishing: a post marked "doubt" can still be approved, and it is published like
 any other.
 
 Be clear about what this proves. **A quote that is found proves only that the
-words are in the article, not that they support the claim correctly.** Whether
+words are in that text, not that they support the claim correctly.** Whether
 the quote supports the claim is the judgment of the model, which can be wrong.
 The list of claims is made by the model too, so it can miss one. The check can
 lower the number of errors that get through, but does not exclude them, and it
@@ -235,7 +246,8 @@ You are responsible for following the terms of every source you add. Read them
 before you publish, and set `rewrite_allowed: true` only when a source clearly
 allows rewriting. `terms_url` records where the terms are; the program does not
 read or check them. A license may ask for more than a post contains: for example,
-posts do not include the author's name or a link to a license.
+posts do not include the author's name or a link to a license, or say that the
+text was changed.
 
 ## Adding a new platform (for example Threads)
 

@@ -159,7 +159,8 @@ change the two lines there.
 - A button press in Telegram takes effect at the next run, not at once. With a
   schedule that can be hours. To apply it sooner, start a run by hand.
 - Telegram keeps a press for 24 hours. If no run happens for longer, the drafts
-  are sent again.
+  are sent again. A draft that nobody approves or rejects is removed from the
+  queue after 7 days; the run log counts it, and no Telegram message is sent.
 - Do not run `--approve` or `--publish` on your computer with the same bot: your
   computer would take the button presses away from the workflow, and it has
   its own state, so it could publish a post again.
@@ -194,8 +195,8 @@ limit (25 minutes), so treat that case as a risk too. So:
   the channel and see which posts are there, then open `state.json` on the
   `state` branch and ask for help before changing anything.
 
-If a run stops while sending one post, the next run does not send that post
-again. You get a notice with its id. Look at the channel, start the workflow by
+If a run stops while sending one post and the state is still saved, the next
+run does not send that post again. You get a notice with its id. Look at the channel, start the workflow by
 hand and put the id into `mark_published` (the post is there) or `retry_publish`
 (it is not).
 

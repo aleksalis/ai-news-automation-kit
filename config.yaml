@@ -5,7 +5,7 @@ sources:
   # Site text is under CC BY 3.0; photos may carry separate licenses.
   - name: Global Voices
     url: https://globalvoices.org/feed/
-    terms_url: http://globalvoicesonline.org/about/global-voices-attribution-policy/
+    terms_url: https://globalvoices.org/about/global-voices-attribution-policy/
     # true = the AI model may write the post from the feed text.
     rewrite_allowed: true
     # Optional. false = do not download this feed (what is already queued stays).

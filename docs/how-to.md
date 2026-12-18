@@ -56,10 +56,13 @@ The approval card of a post the model wrote has one or two extra lines:
 
 | Line on the card | Meaning |
 |---|---|
-| `Fact check: passed, 4 of 4 claims found in the article` | each claim has a quote that is in the article or its title |
-| `Fact check: doubt, 1 of 4 claims not confirmed: ...` | compare the named claims with the article |
+| `Fact check: passed, 4 of 4 claims found in the article` | each claim has a quote that is in the text from the feed or in the title |
+| `Fact check: doubt, 1 of 4 claims not confirmed: ...` | compare the named claims with the original |
 | `Fact check: unavailable` | the check failed; judge the post yourself |
 | `Checked against the feed summary only.` | there was no full article text |
+
+"Article" on the card means the text the feed provided, never the web page. The
+check compares the post with the source, not with reality.
 
 The check blocks nothing: whatever the card says, the post is published if you
 approve it. "Passed" does not mean the post is right: a quote can be in the
@@ -135,7 +138,7 @@ After the fix, start a run by hand: **Actions** → **News run** → **Run workf
 ## Repeat or close a stuck post
 
 If it is not known whether a post reached the channel, the program does not send
-it again. The bot sends you a notice with the entry id, and the "Publish" step
+it again. This relies on the state having been saved. The bot sends you a notice with the entry id, and the "Publish" step
 warns about it. **Look at the channel first.**
 
 Then open **Actions** → **News run** → **Run workflow** and put the id into one
